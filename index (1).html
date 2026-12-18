@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<title>PracticeHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1b2433;--mu:#6b7690;--ac:#2563eb;--bd:#e2e7f1;--ok:#16a34a;--no:#dc2626;--r:14px;--sh:0 2px 8px #0000000d;--hd:var(--card);--hx:var(--tx)}
+[data-t=dark]{--bg:#0d1220;--card:#171e31;--tx:#e8ecf6;--mu:#8f9bb6;--bd:#27324f;--sh:none}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 sans-serif;font-family:var(--ff,system-ui,sans-serif);padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--hd);color:var(--hx);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd)}
+header b{font-size:18px}header button{background:none;border:0;font-size:22px;color:inherit}
+#app{max-width:720px;margin:auto;padding:14px}
+h2{font-size:17px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin:10px 0;box-shadow:var(--sh)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:12px;text-align:center;color:var(--mu);font-size:13px}.stat b{display:block;font-size:24px;color:var(--ac)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row>*{flex:1}
+.sp{display:flex;justify-content:space-between;align-items:center;gap:8px}.mu{color:var(--mu);font-size:13px}
+.btn,.pill{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:var(--r);padding:11px 14px;font:inherit;cursor:pointer}
+.pri,.pill.on{background:var(--ac);color:#fff;border-color:var(--ac)}.full{width:100%;display:block;margin:10px 0}
+.pills{display:flex;gap:8px;flex-wrap:wrap}.pill{padding:8px 12px;font-size:14px}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--ac) 14%,var(--card));color:var(--ac);margin:4px 4px 0 0}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:calc(var(--r) - 4px);background:var(--bg);color:var(--tx);font:inherit;margin-bottom:4px}
+textarea{min-height:110px;resize:vertical}
+.q{font-size:18px;font-weight:600;margin-bottom:12px;white-space:pre-wrap}
+.opt{display:flex;gap:10px;width:100%;text-align:left;margin:7px 0;padding:11px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:calc(var(--r) - 4px);font:inherit;cursor:pointer}
+.opt span{font-weight:700;color:var(--ac)}.opt.ok{border-color:var(--ok);background:#16a34a22}.opt.no{border-color:var(--no);background:#dc262622}
+.bar{height:6px;background:var(--bd);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.ans{margin-top:10px;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--ac) 12%,var(--card));white-space:pre-wrap}
+.big{font-size:44px;font-weight:800;color:var(--ac);text-align:center}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:10px 0;font:inherit;font-size:12px}nav button.on{color:var(--ac);font-weight:700}nav i{display:block;font-style:normal;font-size:20px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:.2s;font-size:14px;z-index:9}#toast.show{opacity:1}
+.x{background:none;border:0;color:var(--no);font-size:18px}
+.mb{display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:8px}.mb i{flex:1;background:var(--ac);border-radius:3px 3px 0 0}.tag{font-size:13px;font-weight:700}details{margin:8px 0}summary{cursor:pointer}
+
+[data-ui=kindle]{--bg:#f4f4f0;--card:#f4f4f0;--tx:#000;--mu:#444;--bd:#222;--ac:#000;--ok:#000;--no:#000;--r:4px;--sh:none;--hd:#f4f4f0;--hx:#000}
+[data-ui=kindle][data-t=dark]{--bg:#000;--card:#000;--tx:#fff;--mu:#bdbdbd;--bd:#9a9a9a;--ac:#fff;--hd:#000;--hx:#fff}
+[data-ui=kindle] body{font-size:18px;line-height:1.6}[data-f=hand] body{font-size:18px}
+[data-ui=kindle] *{transition:none!important;animation:none!important}
+[data-ui=kindle] .card,[data-ui=kindle] .stat,[data-ui=kindle] .tile,[data-ui=kindle] .btn,[data-ui=kindle] .pill,[data-ui=kindle] .opt,[data-ui=kindle] input,[data-ui=kindle] select,[data-ui=kindle] textarea{border-width:1.5px}
+[data-ui=kindle] .btn,[data-ui=kindle] .opt{padding-block:14px}
+[data-ui=kindle] .pri,[data-ui=kindle] .pill.on{color:var(--bg)}
+[data-ui=kindle] .opt.ok{border:3px solid var(--tx);background:none;font-weight:700}
+[data-ui=kindle] .opt.no{border:2px dashed var(--tx);background:none;text-decoration:line-through}
+[data-ui=kindle] .ans{border-left:4px solid var(--tx)}
+[data-ui=kindle] .chip{border:1px solid var(--tx);color:var(--tx);background:none}
+[data-ui=kindle] header{border-bottom:2px solid var(--tx)}[data-ui=kindle] nav{border-top:2px solid var(--tx)}
+[data-ui=kindle] .bar{height:10px;border:1px solid var(--tx);background:none}[data-ui=kindle] .bar i{background:var(--tx)}
+</style></head><body>
+<header><b>📘 PracticeHub</b><span><button onclick="kt()" aria-label="Kindle mode">📖</button><button onclick="tg()" aria-label="Dark/Light">🌓</button></span></header>
+<div id="app"></div>
+<nav><button data-v="home" onclick="go('home')"><i>🏠</i>Home</button><button data-v="prac" onclick="go('prac')"><i>🎯</i>Practice</button><button data-v="add" onclick="go('add')"><i>➕</i>Add</button><button data-v="hist" onclick="go('hist')"><i>📊</i>History</button><button data-v="set" onclick="go('set')"><i>⚙️</i>Settings</button></nav>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),LS='ph_v1';
+let D;try{D=JSON.parse(localStorage.getItem(LS))}catch(e){}
+D=D||{q:[],st:{},cfg:{}};D.cfg=Object.assign({t:'light',ui:'normal',font:'sys',url:''},D.cfg);D.h=D.h||[];if(!['normal','kindle'].includes(D.cfg.ui))D.cfg.ui='normal';
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}clearTimeout(save.t);if(D.cfg.url)save.t=setTimeout(()=>push(1),3000)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2300)};
+const topics=()=>{const m={};D.q.forEach(x=>{const t=m[x.topic]=m[x.topic]||{n:0,s:{}};t.n++;if(x.sub)t.s[x.sub]=(t.s[x.sub]||0)+1});return m};
+const FF={sys:'system-ui,sans-serif',serif:'Georgia,serif',mono:'ui-monospace,Menlo,Consolas,monospace',hand:"'Patrick Hand','Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS',cursive"};
+const theme=()=>{const r=document.documentElement,f=D.cfg.font||'sys';r.dataset.t=D.cfg.t;r.dataset.ui=D.cfg.ui;r.dataset.f=f;r.style.setProperty('--ff',FF[D.cfg.ui=='kindle'&&f=='sys'?'serif':f])};
+const kt=()=>{if(D.cfg.ui=='kindle')D.cfg.ui=D.cfg.pui||'normal';else{D.cfg.pui=D.cfg.ui;D.cfg.ui='kindle'}theme();save();toast(D.cfg.ui=='kindle'?'Kindle mode on':'Kindle mode off');if(V=='set')go('set')};
+const tg=()=>{D.cfg.t=D.cfg.t=='dark'?'light':'dark';theme();save();if(V=='set')go('set')};
+let V='home',A={},S=null,tick=null,KS=[],PS={m:'topic',t:'',s:'',n:20,min:10};
+const NV={run:'prac',res:'prac',hdet:'hist',topic:'home',edit:'home'},MN={topic:'Topic wise',mix:'Mix',timed:'Timed',wrong:'Wrong only',retry:'Retry wrong'};
+function go(v,a){clearInterval(tick);V=v;A=a||{};document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==(NV[v]||v)));$('#app').innerHTML=R[v]();if(I[v])I[v]();scrollTo(0,0)}
+const setM=m=>{PS.m=m;go('prac')};
+const PROMPT=`You are a question extractor. I will give you a PDF or image containing questions. Extract EVERY question and return ONLY a valid JSON array. No explanation, no markdown fences, no text before or after.
+
+Each item must look exactly like this:
+{"topic":"Main topic","subtopic":"Sub-topic or empty string","question":"Full question text","options":["Option A text","Option B text","Option C text","Option D text"],"answer":"A","explanation":"Short explanation or empty string"}
+
+Rules:
+1. Do NOT put A) B) C) D) inside option text.
+2. "answer" must be one letter: A, B, C or D.
+3. If the question has no options (theory / one-line answer), use "options":[] and write the correct answer in "explanation".
+4. If the answer is not given in the file, solve it yourself.
+5. Choose topic and subtopic from the content. Use the same topic name for questions of the same chapter.
+6. Keep the original language. Write maths in plain text.
+7. Do not skip any question. Output only the JSON array.`;
+const R={},I={};
+
+R.home=()=>{const T=topics(),ks=KS=Object.keys(T);let c=0,w=0;D.q.forEach(x=>{const s=D.st[x.id];if(s){c+=s.c;w+=s.w}});const wr=D.q.filter(x=>D.st[x.id]&&D.st[x.id].last===false).length;
+return `<div class=grid><div class=stat><b>${D.q.length}</b>Questions</div><div class=stat><b>${ks.length}</b>Topics</div><div class=stat><b>${c+w?Math.round(c*100/(c+w)):0}%</b>Accuracy</div><div class=stat><b>${wr}</b>To review</div></div>
+<div class=row><button class=btn onclick="setM('topic')">📚 Topic wise</button><button class=btn onclick="setM('mix')">🔀 Mix</button></div><div class=row><button class=btn onclick="setM('timed')">⏱ Timed test</button><button class=btn onclick="setM('wrong')">🔁 Review wrong</button></div>
+<button class="btn pri full" onclick="go('add')">➕ Add new questions</button>
+<h2>My topics</h2>${ks.length?ks.map((k,i)=>`<div class=card><div class=sp><b>${esc(k)}</b><span class=mu>${T[k].n} questions</span></div>${Object.keys(T[k].s).map(s=>`<span class=chip>${esc(s)} · ${T[k].s[s]}</span>`).join('')}<div class=row><button class=btn onclick="startT(${i})">▶ Practice</button><button class=btn onclick="go('topic',{k:KS[${i}]})">✏️ Edit</button><button class=btn style="flex:0 0 auto;color:var(--no)" onclick="A={k:KS[${i}]};delT()">🗑</button></div></div>`).join(''):'<div class=card><p class=mu>No questions yet. Tap “Add new questions” to start.</p></div>'}`};
+R.topic=()=>{const q=D.q.filter(x=>x.topic==A.k),T=topics()[A.k]||{s:{}},sl=Object.keys(T.s);
+return `<button class=btn onclick="go('home')">← Back</button><h2>Topic</h2><div class=card><label>Topic name (edit)</label><div class=row><input id=tn value="${esc(A.k)}"><button class="btn pri" style="flex:0 0 auto" onclick="renT()">Rename</button></div>
+${sl.length?'<label>Sub-topics (edit name; empty = remove label)</label>'+sl.map((s,i)=>`<div class=row><input id=sn${i} value="${esc(s)}"><button class=btn style="flex:0 0 auto" onclick="renS(${i})">Save</button><button class=x style="flex:0 0 auto" onclick="delS(${i})">🗑</button></div>`).join(''):''}</div>
+<h2>${q.length} questions</h2>${q.map(x=>`<div class="card sp"><div style="min-width:0"><div>${esc(x.q.slice(0,120))}</div>${x.sub?`<span class=chip>${esc(x.sub)}</span>`:''}</div><div style="white-space:nowrap"><button class=x onclick="go('edit',{id:'${x.id}',k:A.k})">✏️</button><button class=x onclick="delQ('${x.id}')">🗑</button></div></div>`).join('')}
+<button class="btn full" style="color:var(--no)" onclick="delT()">🗑 Delete whole topic</button>`};
+const subL=()=>Object.keys((topics()[A.k]||{s:{}}).s);
+const chk=()=>topics()[A.k]?go('topic',A):go('home');
+function renT(){const n=$('#tn').value.trim();if(!n)return toast('Name needed');D.q.forEach(x=>{if(x.topic==A.k)x.topic=n});save();toast('Renamed');go('topic',{k:n})}
+function renS(i){const o=subL()[i],n=$('#sn'+i).value.trim();D.q.forEach(x=>{if(x.topic==A.k&&x.sub==o)x.sub=n});save();toast('Saved');go('topic',A)}
+function delS(i){const o=subL()[i],c=D.q.filter(x=>x.topic==A.k&&x.sub==o).length;if(confirm(`Delete sub-topic "${o}" and its ${c} questions?`)){D.q=D.q.filter(x=>!(x.topic==A.k&&x.sub==o));save();chk()}}
+function delQ(id){if(confirm('Delete this question?')){D.q=D.q.filter(x=>x.id!=id);save();chk()}}
+function delT(){if(confirm(`Delete topic "${A.k}" with all its questions?`)){D.q=D.q.filter(x=>x.topic!=A.k);save();go('home')}}
+R.edit=()=>{const x=D.q.find(y=>y.id==A.id);if(!x)return R.home();const T=Object.keys(topics()),sb=Object.keys((topics()[x.topic]||{s:{}}).s);
+return `<button class=btn onclick="go('topic',{k:A.k})">← Back</button><h2>Edit question</h2><div class=card><label>Topic</label><input id=et list=tl value="${esc(x.topic)}"><datalist id=tl>${T.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><label>Sub-topic</label><input id=es list=sl value="${esc(x.sub)}"><datalist id=sl>${sb.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>${fields(x)}<button class="btn pri full" onclick="saveE()">Save changes</button><button class="btn full" style="color:var(--no)" onclick="delQ('${x.id}')">🗑 Delete question</button></div>`};
+function saveE(){const x=D.q.find(y=>y.id==A.id),f=readF(),t=$('#et').value.trim();if(!f)return;if(!t)return toast('Topic needed');Object.assign(x,f,{topic:t,sub:$('#es').value.trim()});save();toast('Saved ✔');go('topic',{k:t})}
+R.prac=()=>{const T=topics(),ks=Object.keys(T),m=PS.m,subs=PS.t&&T[PS.t]?Object.keys(T[PS.t].s):[];
+return `<h2>Practice mode</h2><div class=pills>${[['topic','📚 Topic wise'],['mix','🔀 Mix'],['timed','⏱ Timed'],['wrong','🔁 Wrong only']].map(([k,l])=>`<button class="pill ${m==k?'on':''}" onclick="setM('${k}')">${l}</button>`).join('')}</div>
+<div class=card>${m=='mix'?'<p class=mu>All topics are shuffled together.</p>':`<label>Topic</label><select onchange="PS.t=this.value;PS.s='';go('prac')"><option value="">All topics</option>${ks.map(k=>`<option ${PS.t==k?'selected':''}>${esc(k)}</option>`).join('')}</select>${subs.length?`<label>Sub-topic</label><select onchange="PS.s=this.value"><option value="">All sub-topics</option>${subs.map(s=>`<option ${PS.s==s?'selected':''}>${esc(s)}</option>`).join('')}</select>`:''}`}
+<label>Number of questions</label><input type=number min=1 value="${PS.n}" onchange="PS.n=+this.value||10">${m=='timed'?`<label>Total time (minutes)</label><input type=number min=1 value="${PS.min}" onchange="PS.min=+this.value||10">`:''}</div><button class="btn pri full" onclick="start()">Start ▶</button>`};
+const startT=i=>{PS.m='topic';PS.t=KS[i];PS.s='';start({n:9999})};
+function start(o={}){let l=D.q.filter(x=>(PS.m=='mix'||!PS.t||x.topic==PS.t)&&(PS.m=='mix'||!PS.s||x.sub==PS.s)&&(PS.m!='wrong'||(D.st[x.id]&&D.st[x.id].last===false)));
+if(!l.length)return toast(PS.m=='wrong'?'No wrong questions to review 🎉':'No questions found');
+l=shuf(l).slice(0,o.n||PS.n);S={l,m:PS.m,i:0,c:0,w:0,res:[],t0:Date.now(),end:PS.m=='timed'?Date.now()+PS.min*6e4:0};go('run')}
+
+R.run=()=>{const x=S.l[S.i],mc=x.opts.length;S.done=false;
+return `<div class=sp><span class=mu>${S.i+1}/${S.l.length} · ${esc(x.topic)}</span><b id=tm></b></div><div class=bar><i style="width:${S.i*100/S.l.length}%"></i></div>
+<div class=card><div class=q>${esc(x.q)}</div>${mc?x.opts.map((o,j)=>`<button class=opt onclick="pick(${j})"><span>${'ABCD'[j]}</span><div>${esc(o)}</div></button>`).join(''):'<button class="btn full" id=rv onclick="reveal()">Show answer</button>'}<div id=ex></div></div>
+<div class=row><button class=btn onclick="finish()">End test</button><button class="btn pri" id=nx style="display:none" onclick="next()">Next →</button></div>`};
+I.run=()=>{if(S.end){const f=()=>{const l=S.end-Date.now();if(l<=0){finish();return}$('#tm').textContent='⏱ '+Math.floor(l/6e4)+':'+String(Math.floor(l/1e3)%60).padStart(2,'0')};f();tick=setInterval(f,1000)}};
+function rec(x,ok){const s=D.st[x.id]=D.st[x.id]||{c:0,w:0};ok?s.c++:s.w++;s.last=ok;ok?S.c++:S.w++;S.res.push({x,ok});save()}
+function pick(j){if(S.done)return;S.done=true;const x=S.l[S.i],ok='ABCD'[j]==x.ans,b=document.querySelectorAll('.opt');b[j].classList.add(ok?'ok':'no');if(!ok&&b['ABCD'.indexOf(x.ans)])b['ABCD'.indexOf(x.ans)].classList.add('ok');rec(x,ok);
+$('#ex').innerHTML=(ok?'<p style="color:var(--ok)"><b>✔ Correct</b></p>':'<p style="color:var(--no)"><b>✘ Wrong</b> · Answer: '+esc(x.ans)+'</p>')+(x.exp?`<div class=ans>${esc(x.exp)}</div>`:'');$('#nx').style.display=''}
+function reveal(){const x=S.l[S.i];$('#rv').style.display='none';$('#ex').innerHTML=`<div class=ans>${esc(x.exp||x.ans||'—')}</div><div class=row><button class=btn onclick="fc(false)">❌ Missed</button><button class="btn pri" onclick="fc(true)">✅ Got it</button></div>`}
+function fc(ok){rec(S.l[S.i],ok);next()}
+function next(){S.i++;S.i>=S.l.length?finish():go('run')}
+function finish(){clearInterval(tick);if(S.saved)return go('res',{e:S.saved});S.sec=Math.round((Date.now()-S.t0)/1e3);
+const it=S.l.map(x=>{const r=S.res.find(r=>r.x===x);return{id:x.id,t:x.topic,s:x.sub||'',q:x.q,r:r?(r.ok?'c':'w'):'s',a:x.opts.length?x.ans+') '+(x.opts['ABCD'.indexOf(x.ans)]||''):(x.exp||'')}});
+const e={id:uid(),ts:Date.now(),m:S.m,sec:S.sec,c:S.c,w:S.w,k:it.length-S.c-S.w,items:it,n:''};if(S.c+S.w){D.h.unshift(e);save()}S.saved=e;go('res',{e})}
+const pc=o=>o.c+o.w?o.c/(o.c+o.w):1,pcE=e=>e.c+e.w?Math.round(e.c*100/(e.c+e.w)):0;
+function analysis(e){const n=e.c+e.w,g={};e.items.forEach(i=>{const o=g[i.t]=g[i.t]||{c:0,w:0,k:0};o[i.r=='c'?'c':i.r=='w'?'w':'k']++});
+const ks=Object.keys(g).sort((a,b)=>pc(g[a])-pc(g[b])),weak=ks.filter(k=>g[k].c+g[k].w&&pc(g[k])<.5),wl=e.items.filter(i=>i.r=='w');
+return `<div class=card><div class=big>${pcE(e)}%</div><div class=grid><div class=stat><b style="color:var(--ok)">${e.c}</b>Correct</div><div class=stat><b style="color:var(--no)">${e.w}</b>Wrong</div><div class=stat><b>${e.k}</b>Skipped</div><div class=stat><b>${n?Math.round(e.sec/n):0}s</b>Per question</div></div><p class=mu style="text-align:center">Total time ${Math.floor(e.sec/60)}m ${e.sec%60}s</p>${weak.length?`<p>🎯 <b>Focus on:</b> ${weak.map(esc).join(', ')}</p>`:n?'<p>👏 No weak topic in this test.</p>':''}</div>
+<h2>Topic analysis</h2>${ks.map(k=>{const o=g[k],a=o.c+o.w,p=a?Math.round(o.c*100/a):0;return `<div class=card><div class=sp><b>${esc(k)}</b><span class=tag style="color:${p>=80?'var(--ok)':p<50?'var(--no)':'var(--mu)'}">${a?p+'% '+(p>=80?'Strong':p<50?'Weak':'OK'):'—'}</span></div><div class=bar><i style="width:${p}%"></i></div><span class=mu>${o.c}/${a} correct${o.k?` · ${o.k} skipped`:''}</span></div>`}).join('')}
+<h2>Wrong answers (${wl.length})</h2>${wl.map(i=>`<div class=card><div>${esc(i.q)}</div><div style="color:var(--ok);margin-top:6px"><b>Answer:</b> ${esc(i.a)}</div><span class=chip>${esc(i.t)}${i.s?' · '+esc(i.s):''}</span></div>`).join('')||'<p class=mu>None 🎉</p>'}`}
+R.res=()=>`<h2>Test result</h2>${analysis(A.e)}<div class=row>${A.e.w?'<button class="btn pri" onclick="retryE()">🔁 Retry wrong</button>':''}<button class=btn onclick="go('prac')">Practice again</button><button class=btn onclick="go('hist')">History</button></div>`;
+function retryE(){const ids=A.e.items.filter(i=>i.r=='w').map(i=>i.id),l=D.q.filter(x=>ids.includes(x.id));if(!l.length)return toast('Those questions no longer exist');S={l:shuf(l),m:'retry',i:0,c:0,w:0,res:[],t0:Date.now(),end:0};go('run')}
+R.hist=()=>{const h=D.h,l=h.slice(0,12).reverse();
+return `<h2>Test history</h2>${h.length?`<div class=card><span class=mu>Last ${l.length} scores</span><div class=mb>${l.map(e=>`<i title="${pcE(e)}%" style="height:${Math.max(pcE(e),4)}%"></i>`).join('')}</div></div>`:'<div class=card><p class=mu>No tests yet. Finish a practice test and it will appear here.</p></div>'}
+${h.map((e,i)=>`<div class="card sp" onclick="go('hdet',{i:${i}})" style="cursor:pointer"><div style="min-width:0"><b>${esc(e.n||MN[e.m]||'Test')}</b><div class=mu>${new Date(e.ts).toLocaleString()} · ✅${e.c} ❌${e.w}${e.k?' ⏭'+e.k:''}</div></div><div style="white-space:nowrap"><b style="color:var(--ac)">${pcE(e)}%</b> <button class=x onclick="event.stopPropagation();delH(${i})">🗑</button></div></div>`).join('')}${h.length?'<button class="btn full" style="color:var(--no)" onclick="clrH()">🗑 Clear all history</button>':''}`};
+R.hdet=()=>{const e=D.h[A.i];if(!e)return R.hist();A.e=e;return `<button class=btn onclick="go('hist')">← Back</button><h2>${esc(MN[e.m]||'Test')} · ${new Date(e.ts).toLocaleDateString()}</h2><div class=card><label>Name / note (editable)</label><input value="${esc(e.n)}" placeholder="e.g. Chapter 3 test" onchange="D.h[A.i].n=this.value.trim();save()"></div>${analysis(e)}<div class=row>${e.w?'<button class="btn pri" onclick="retryE()">🔁 Retry wrong</button>':''}<button class=btn style="color:var(--no)" onclick="delH(${A.i})">🗑 Delete this test</button></div>`};
+function delH(i){if(confirm('Delete this test from history?')){D.h.splice(i,1);save();go('hist')}}
+function clrH(){if(confirm('Delete ALL test history?')){D.h=[];save();go(V=='set'?'set':'hist')}}
+const dest=j=>{const T=topics();return `<label>Add to topic</label><select id=dt onchange="dchg()">${j?'<option value="@json">📄 As written in pasted data</option>':''}${Object.keys(T).map(k=>`<option>${esc(k)}</option>`).join('')}<option value="@new">➕ New topic…</option></select><input id=dtn placeholder="New topic name" style="display:none"><div id=dsw></div>`};
+function dchg(){const t=$('#dt').value,T=topics();$('#dtn').style.display=t=='@new'?'':'none';let h='';
+if(t=='@new')h='<label>Sub-topic (optional)</label><input id=dsn placeholder="Sub-topic name">';
+else if(t!='@json'){const s=Object.keys((T[t]||{}).s||{});h=`<label>Sub-topic</label><select id=ds onchange="$('#dsn').style.display=this.value=='@new'?'':'none'"><option value="">— No sub-topic —</option>${s.map(x=>`<option>${esc(x)}</option>`).join('')}<option value="@new">➕ New sub-topic…</option></select><input id=dsn placeholder="New sub-topic name" style="display:none">`}
+$('#dsw').innerHTML=h}
+function getDest(){const t=$('#dt').value;if(t=='@json')return{json:1};const topic=t=='@new'?$('#dtn').value.trim():t;if(!topic){toast('Enter topic name');return null}let sub='';if(t=='@new')sub=$('#dsn').value.trim();else{const s=$('#ds').value;sub=s=='@new'?$('#dsn').value.trim():s}return{topic,sub}}
+const fields=x=>{x=x||{opts:[]};return `<label>Question</label><textarea id=mq>${esc(x.q||'')}</textarea>${'ABCD'.split('').map((l,i)=>`<label>Option ${l}</label><input id=o${l} value="${esc(x.opts[i]||'')}">`).join('')}<label>Correct option</label><select id=mc>${'ABCD'.split('').map(l=>`<option ${x.ans==l?'selected':''}>${l}</option>`).join('')}</select><label>Explanation (or the answer, if no options = flashcard)</label><textarea id=me style="min-height:70px">${esc(x.exp||'')}</textarea>`};
+function readF(){const q=$('#mq').value.trim();if(!q){toast('Write the question');return null}const tx='ABCD'.split('').map(l=>$('#o'+l).value.trim()),ct=tx['ABCD'.indexOf($('#mc').value)],opts=tx.filter(Boolean);
+if(opts.length&&(opts.length<2||!ct)){toast('Need 2+ options and a filled correct option');return null}return{q,opts,ans:opts.length?'ABCD'[opts.indexOf(ct)]:'',exp:$('#me').value.trim()}}
+R.add=()=>`<div class=pills><button class="pill ${A.tab!='i'?'on':''}" onclick="go('add',{tab:'m'})">✍️ Add manually</button><button class="pill ${A.tab=='i'?'on':''}" onclick="go('add',{tab:'i'})">🤖 AI import</button></div>
+${A.tab=='i'?`<div class=card><b>Step 1.</b> Copy the prompt<button class="btn pri full" onclick="copyTxt(PROMPT)">📋 Copy AI prompt</button><details><summary class=mu>Preview prompt</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(PROMPT)}</pre></details><b>Step 2.</b> <span class=mu>Send it to any AI together with your PDF or image.</span><br><b>Step 3.</b> <span class=mu>Paste the AI reply below and import.</span></div>`:''}
+<div class=card>${dest(A.tab=='i')}${A.tab=='i'?`<label>Paste JSON from AI</label><textarea id=pj placeholder='[{"topic":"...","question":"..."}]'></textarea><button class="btn pri full" onclick="imp()">Import questions</button>`:`${fields()}<button class="btn pri full" onclick="addM()">Save question</button>`}</div>`;
+I.add=dchg;
+function addM(){const d=getDest();if(!d)return;const f=readF();if(!f)return;D.q.push(Object.assign({id:uid(),topic:d.topic,sub:d.sub},f));save();go('add',{tab:'m'});$('#dt').value=d.topic;dchg();if($('#ds'))$('#ds').value=d.sub;toast('Saved ✔ ('+D.q.length+' total)')}
+function imp(){const d=getDest();if(!d)return;let t=$('#pj').value.replace(/```(json)?/gi,'').trim(),j;try{j=JSON.parse(t)}catch(e){try{j=JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1))}catch(e2){return toast('Could not read JSON')}}
+const arr=Array.isArray(j)?j:(j.questions||[]);let add=0,skip=0;
+arr.forEach(it=>{const q=String(it.question||it.q||'').trim();if(!q){skip++;return}let opts=(it.options||it.opts||[]).map(o=>String(o).replace(/^\s*[A-Da-d][\).:]\s+/,'').trim()).filter(Boolean).slice(0,4),a=it.answer??it.ans??'',ans='';
+if(opts.length){if(/^[A-Da-d]$/.test(String(a).trim()))ans=String(a).trim().toUpperCase();else if(/^[1-4]$/.test(String(a).trim()))ans='ABCD'[+a-1];else{const k=opts.indexOf(String(a).trim());if(k>=0)ans='ABCD'[k]}if(!ans||'ABCD'.indexOf(ans)>=opts.length){skip++;return}}
+const topic=d.json?String(it.topic||'General').trim():d.topic,sub=d.json?String(it.subtopic||it.sub||'').trim():d.sub;
+if(D.q.some(x=>x.q==q&&x.topic==topic)){skip++;return}
+D.q.push({id:uid(),topic,sub,q,opts,ans,exp:String(it.explanation||it.exp||(opts.length?'':a)||'').trim()});add++});
+save();toast(`Added ${add}${skip?`, skipped ${skip}`:''}`);if(add){$('#pj').value=''}}
+
+R.set=()=>`<h2>Appearance</h2><div class=card><div class=sp><span>Mode</span><button class="btn" onclick="tg()">${D.cfg.t=='dark'?'🌙 Dark':'☀️ Light'} — switch</button></div><label>Display style</label><div class=pills>${[['normal','Normal'],['kindle','📖 Kindle e-ink']].map(([k,l])=>`<button class="pill ${D.cfg.ui==k?'on':''}" onclick="D.cfg.ui='${k}';theme();save();go('set')">${l}</button>`).join('')}</div><label>Font</label><div class=pills>${[['sys','Default'],['serif','Serif'],['mono','Mono'],['hand','✍️ Handwritten']].map(([k,l])=>`<button class="pill ${(D.cfg.font||'sys')==k?'on':''}" style="font-family:${FF[k]}" onclick="D.cfg.font='${k}';theme();save();go('set')">${l}</button>`).join('')}</div></div>
+<h2>Google Sheet sync</h2><div class=card><label>Apps Script Web App URL</label><input id=su placeholder="https://script.google.com/macros/s/.../exec" value="${esc(D.cfg.url)}"><div class=row><button class=btn onclick="D.cfg.url=$('#su').value.trim();save();toast('URL saved')">Save URL</button><button class=btn onclick="D.cfg.url=$('#su').value.trim();push()">⬆ Push</button><button class=btn onclick="D.cfg.url=$('#su').value.trim();pull()">⬇ Pull</button></div><p class=mu>Data is always saved in this browser. With a URL, changes also auto-upload to your sheet.</p></div>
+<h2>AI prompt (PDF / image → questions)</h2><div class=card><textarea id=pr readonly style="min-height:200px">${esc(PROMPT)}</textarea><button class="btn pri full" onclick="copyTxt(PROMPT)">📋 Copy prompt</button></div>
+<h2>Data</h2><div class=card><button class="btn full" onclick="if(confirm('Reset accuracy stats?')){D.st={};save();toast('Stats reset')}">Reset accuracy stats</button><button class="btn full" style="color:var(--no)" onclick="clrH()">Delete test history</button><button class="btn full" style="color:var(--no)" onclick="if(confirm('Delete ALL local data (questions, stats, history)?')){D.q=[];D.st={};D.h=[];save();go('home')}">Delete all local data</button></div>`;
+function copyTxt(t){const f=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();toast('Prompt copied')};try{navigator.clipboard.writeText(t).then(()=>toast('Prompt copied'),f)}catch(e){f()}}
+async function push(q){if(!D.cfg.url)return;try{await fetch(D.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({q:D.q,h:D.h.map(e=>Object.assign({},e,{items:e.items.map(i=>Object.assign({},i,{q:String(i.q).slice(0,300),a:String(i.a||'').slice(0,200)}))}))})});toast(q?'Synced ✔':'Pushed to Google Sheet ✔')}catch(e){toast('Sync failed — check URL')}}
+async function pull(){if(!D.cfg.url)return toast('Add URL first');try{const j=await(await fetch(D.cfg.url)).json();if(!confirm('Replace local data with the sheet: '+j.q.length+' questions'+(j.h?', '+j.h.length+' tests':'')+'?'))return;if(j.h)D.h=j.h;D.q=j.q.map(x=>({id:x.id||uid(),topic:x.topic||'General',sub:x.sub||'',q:x.q,opts:x.opts||[],ans:x.ans||'',exp:x.exp||''}));try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}toast('Pulled ✔');go('home')}catch(e){toast('Pull failed — check URL')}}
+theme();go('home');
+</script></body></html>
