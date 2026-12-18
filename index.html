@@ -50,15 +50,28 @@ nav button{flex:1;border:0;background:none;color:var(--mu);padding:10px 0;font:i
 [data-ui=kindle] header{border-bottom:2px solid var(--tx)}[data-ui=kindle] nav{border-top:2px solid var(--tx)}
 [data-ui=kindle] .bar{height:10px;border:1px solid var(--tx);background:none}[data-ui=kindle] .bar i{background:var(--tx)}
 </style></head><body>
-<header><b>📘 PracticeHub</b><span><button onclick="kt()" aria-label="Kindle mode">📖</button><button onclick="tg()" aria-label="Dark/Light">🌓</button></span></header>
+<header><span><b>📘 PracticeHub</b> <small id=sy title="Sheet sync status"></small></span><span><button onclick="kt()" aria-label="Kindle mode">📖</button><button onclick="tg()" aria-label="Dark/Light">🌓</button></span></header>
 <div id="app"></div>
 <nav><button data-v="home" onclick="go('home')"><i>🏠</i>Home</button><button data-v="prac" onclick="go('prac')"><i>🎯</i>Practice</button><button data-v="add" onclick="go('add')"><i>➕</i>Add</button><button data-v="hist" onclick="go('hist')"><i>📊</i>History</button><button data-v="set" onclick="go('set')"><i>⚙️</i>Settings</button></nav>
 <div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s),LS='ph_v1';
 let D;try{D=JSON.parse(localStorage.getItem(LS))}catch(e){}
-D=D||{q:[],st:{},cfg:{}};D.cfg=Object.assign({t:'light',ui:'normal',font:'sys',url:''},D.cfg);D.h=D.h||[];if(!['normal','kindle'].includes(D.cfg.ui))D.cfg.ui='normal';
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}clearTimeout(save.t);if(D.cfg.url)save.t=setTimeout(()=>push(1),3000)};
+D=D||{q:[],st:{},cfg:{}};D.cfg=Object.assign({t:'light',ui:'normal',font:'sys',url:''},D.cfg);D.h=D.h||[];D.b=D.b||[];if(!['normal','kindle'].includes(D.cfg.ui))D.cfg.ui='normal';
+const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}};
+const pay=()=>({q:D.q,h:D.h}),hsh=o=>{o=JSON.stringify(o);let h=0;for(let i=0;i<o.length;i++)h=(h*31+o.charCodeAt(i))|0;return h};
+const dirty=()=>!!D.cfg.url&&!(D.snap===undefined&&!D.q.length&&!D.h.length)&&hsh(pay())!==D.snap;
+let CONN=null;
+const save=()=>{persist();updSy();clearTimeout(save.t);if(dirty())save.t=setTimeout(()=>push(1),3000)};
+const cstat=()=>{const u=D.cfg.url,last=D.cfg.last?new Date(D.cfg.last).toLocaleString():'never';if(!u)return '⚪ <b>Not connected</b> — no Sheet URL set. Everything is saved on this device only.';
+return (CONN===null?'🟡 Checking connection…':CONN?'🟢 <b>Connected</b> to Google Sheet':'🔴 <b>Not connected</b> — cannot reach the Sheet. Your data is safe on this device and uploads automatically when connected.')+'<br>'+(dirty()?'⏳ Waiting to upload — changes are saved on this device only':'✔ All changes saved to the Sheet')+' <span class=mu>· last sync: '+last+'</span>'};
+function updSy(){const e=$('#sy');if(e)e.textContent=!D.cfg.url?'💾':dirty()?'⏳':'☁️✓';const c=$('#cs');if(c)c.innerHTML=cstat()}
+async function ping(){if(!D.cfg.url){updSy();return}CONN=null;updSy();try{const j=await(await fetch(D.cfg.url)).json();CONN=!!(j&&Array.isArray(j.q))}catch(e){CONN=false}updSy()}
+const BD=30*864e5,mv=l=>l.forEach(x=>D.b.push(Object.assign({},x,{del:Date.now()})));
+const purge=()=>{const n=D.b.length;D.b=D.b.filter(x=>Date.now()-x.del<BD);if(D.b.length!=n)persist()};
+const nz=t=>String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const dupOf=(q,extra)=>{const n=nz(q);return D.q.find(x=>nz(x.q)==n)||(extra||[]).find(x=>nz(x.q)==n)};
+let PEND=[];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
@@ -69,7 +82,7 @@ const theme=()=>{const r=document.documentElement,f=D.cfg.font||'sys';r.dataset.
 const kt=()=>{if(D.cfg.ui=='kindle')D.cfg.ui=D.cfg.pui||'normal';else{D.cfg.pui=D.cfg.ui;D.cfg.ui='kindle'}theme();save();toast(D.cfg.ui=='kindle'?'Kindle mode on':'Kindle mode off');if(V=='set')go('set')};
 const tg=()=>{D.cfg.t=D.cfg.t=='dark'?'light':'dark';theme();save();if(V=='set')go('set')};
 let V='home',A={},S=null,tick=null,KS=[],PS={m:'topic',t:'',s:'',n:20,min:10};
-const NV={run:'prac',res:'prac',hdet:'hist',topic:'home',edit:'home'},MN={topic:'Topic wise',mix:'Mix',timed:'Timed',wrong:'Wrong only',retry:'Retry wrong'};
+const NV={run:'prac',res:'prac',hdet:'hist',topic:'home',edit:'home',bin:'set'},MN={topic:'Topic wise',mix:'Mix',timed:'Timed',wrong:'Wrong only',retry:'Retry wrong'};
 function go(v,a){clearInterval(tick);V=v;A=a||{};document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==(NV[v]||v)));$('#app').innerHTML=R[v]();if(I[v])I[v]();scrollTo(0,0)}
 const setM=m=>{PS.m=m;go('prac')};
 const PROMPT=`You are a question extractor. I will give you a PDF or image containing questions. Extract EVERY question and return ONLY a valid JSON array. No explanation, no markdown fences, no text before or after.
@@ -91,7 +104,7 @@ R.home=()=>{const T=topics(),ks=KS=Object.keys(T);let c=0,w=0;D.q.forEach(x=>{co
 return `<div class=grid><div class=stat><b>${D.q.length}</b>Questions</div><div class=stat><b>${ks.length}</b>Topics</div><div class=stat><b>${c+w?Math.round(c*100/(c+w)):0}%</b>Accuracy</div><div class=stat><b>${wr}</b>To review</div></div>
 <div class=row><button class=btn onclick="setM('topic')">📚 Topic wise</button><button class=btn onclick="setM('mix')">🔀 Mix</button></div><div class=row><button class=btn onclick="setM('timed')">⏱ Timed test</button><button class=btn onclick="setM('wrong')">🔁 Review wrong</button></div>
 <button class="btn pri full" onclick="go('add')">➕ Add new questions</button>
-<h2>My topics</h2>${ks.length?ks.map((k,i)=>`<div class=card><div class=sp><b>${esc(k)}</b><span class=mu>${T[k].n} questions</span></div>${Object.keys(T[k].s).map(s=>`<span class=chip>${esc(s)} · ${T[k].s[s]}</span>`).join('')}<div class=row><button class=btn onclick="startT(${i})">▶ Practice</button><button class=btn onclick="go('topic',{k:KS[${i}]})">✏️ Edit</button><button class=btn style="flex:0 0 auto;color:var(--no)" onclick="A={k:KS[${i}]};delT()">🗑</button></div></div>`).join(''):'<div class=card><p class=mu>No questions yet. Tap “Add new questions” to start.</p></div>'}`};
+<h2>My topics</h2>${ks.length?ks.map((k,i)=>`<div class=card><div class=sp><b>${esc(k)}</b><span class=mu>${T[k].n} questions</span></div>${Object.keys(T[k].s).map(s=>`<span class=chip>${esc(s)} · ${T[k].s[s]}</span>`).join('')}<div class=row><button class=btn onclick="startT(${i})">▶ Practice</button><button class=btn onclick="go('topic',{k:KS[${i}]})">✏️ Edit</button><button class=btn style="flex:0 0 auto;color:var(--no)" onclick="A={k:KS[${i}]};delT()">🗑</button></div></div>`).join(''):'<div class=card><p class=mu>No questions yet. Tap “Add new questions” to start.</p></div>'}<button class="btn full" onclick="go('bin')">🗑 Recycle bin (${D.b.length})</button>`};
 R.topic=()=>{const q=D.q.filter(x=>x.topic==A.k),T=topics()[A.k]||{s:{}},sl=Object.keys(T.s);
 return `<button class=btn onclick="go('home')">← Back</button><h2>Topic</h2><div class=card><label>Topic name (edit)</label><div class=row><input id=tn value="${esc(A.k)}"><button class="btn pri" style="flex:0 0 auto" onclick="renT()">Rename</button></div>
 ${sl.length?'<label>Sub-topics (edit name; empty = remove label)</label>'+sl.map((s,i)=>`<div class=row><input id=sn${i} value="${esc(s)}"><button class=btn style="flex:0 0 auto" onclick="renS(${i})">Save</button><button class=x style="flex:0 0 auto" onclick="delS(${i})">🗑</button></div>`).join(''):''}</div>
@@ -101,9 +114,13 @@ const subL=()=>Object.keys((topics()[A.k]||{s:{}}).s);
 const chk=()=>topics()[A.k]?go('topic',A):go('home');
 function renT(){const n=$('#tn').value.trim();if(!n)return toast('Name needed');D.q.forEach(x=>{if(x.topic==A.k)x.topic=n});save();toast('Renamed');go('topic',{k:n})}
 function renS(i){const o=subL()[i],n=$('#sn'+i).value.trim();D.q.forEach(x=>{if(x.topic==A.k&&x.sub==o)x.sub=n});save();toast('Saved');go('topic',A)}
-function delS(i){const o=subL()[i],c=D.q.filter(x=>x.topic==A.k&&x.sub==o).length;if(confirm(`Delete sub-topic "${o}" and its ${c} questions?`)){D.q=D.q.filter(x=>!(x.topic==A.k&&x.sub==o));save();chk()}}
-function delQ(id){if(confirm('Delete this question?')){D.q=D.q.filter(x=>x.id!=id);save();chk()}}
-function delT(){if(confirm(`Delete topic "${A.k}" with all its questions?`)){D.q=D.q.filter(x=>x.topic!=A.k);save();go('home')}}
+function delS(i){const o=subL()[i],l=D.q.filter(x=>x.topic==A.k&&x.sub==o);if(confirm(`Move sub-topic "${o}" and its ${l.length} questions to the recycle bin (kept 30 days)?`)){mv(l);D.q=D.q.filter(x=>!l.includes(x));save();chk()}}
+function delQ(id){if(confirm('Move this question to the recycle bin? (kept 30 days)')){mv(D.q.filter(x=>x.id==id));D.q=D.q.filter(x=>x.id!=id);save();chk()}}
+function delT(){if(confirm(`Move topic "${A.k}" with all its questions to the recycle bin (kept 30 days)?`)){mv(D.q.filter(x=>x.topic==A.k));D.q=D.q.filter(x=>x.topic!=A.k);save();go('home')}}
+R.bin=()=>`<button class=btn onclick="go('set')">← Back</button><h2>Recycle bin · ${D.b.length}</h2><p class=mu>Deleted questions stay here for 30 days, then are removed automatically.</p>${D.b.map((x,i)=>`<div class=card><div>${esc(x.q.slice(0,140))}</div><span class=chip>${esc(x.topic)}${x.sub?' · '+esc(x.sub):''}</span><span class=mu>${Math.max(0,Math.ceil((BD-(Date.now()-x.del))/864e5))} days left</span><div class=row><button class="btn pri" onclick="restQ(${i})">↩ Restore</button><button class=btn style="color:var(--no)" onclick="killQ(${i})">Delete forever</button></div></div>`).join('')||'<div class=card><p class=mu>The bin is empty.</p></div>'}${D.b.length?'<button class="btn full" style="color:var(--no)" onclick="emptyB()">Empty bin</button>':''}`;
+function restQ(i){const x=D.b.splice(i,1)[0];delete x.del;D.q.push(x);save();toast('Restored ✔');go('bin')}
+function killQ(i){if(confirm('Delete forever? This cannot be undone.')){D.b.splice(i,1);save();go('bin')}}
+function emptyB(){if(confirm('Empty the recycle bin? This cannot be undone.')){D.b=[];save();go('bin')}}
 R.edit=()=>{const x=D.q.find(y=>y.id==A.id);if(!x)return R.home();const T=Object.keys(topics()),sb=Object.keys((topics()[x.topic]||{s:{}}).s);
 return `<button class=btn onclick="go('topic',{k:A.k})">← Back</button><h2>Edit question</h2><div class=card><label>Topic</label><input id=et list=tl value="${esc(x.topic)}"><datalist id=tl>${T.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><label>Sub-topic</label><input id=es list=sl value="${esc(x.sub)}"><datalist id=sl>${sb.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>${fields(x)}<button class="btn pri full" onclick="saveE()">Save changes</button><button class="btn full" style="color:var(--no)" onclick="delQ('${x.id}')">🗑 Delete question</button></div>`};
 function saveE(){const x=D.q.find(y=>y.id==A.id),f=readF(),t=$('#et').value.trim();if(!f)return;if(!t)return toast('Topic needed');Object.assign(x,f,{topic:t,sub:$('#es').value.trim()});save();toast('Saved ✔');go('topic',{k:t})}
@@ -155,24 +172,29 @@ function readF(){const q=$('#mq').value.trim();if(!q){toast('Write the question'
 if(opts.length&&(opts.length<2||!ct)){toast('Need 2+ options and a filled correct option');return null}return{q,opts,ans:opts.length?'ABCD'[opts.indexOf(ct)]:'',exp:$('#me').value.trim()}}
 R.add=()=>`<div class=pills><button class="pill ${A.tab!='i'?'on':''}" onclick="go('add',{tab:'m'})">✍️ Add manually</button><button class="pill ${A.tab=='i'?'on':''}" onclick="go('add',{tab:'i'})">🤖 AI import</button></div>
 ${A.tab=='i'?`<div class=card><b>Step 1.</b> Copy the prompt<button class="btn pri full" onclick="copyTxt(PROMPT)">📋 Copy AI prompt</button><details><summary class=mu>Preview prompt</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(PROMPT)}</pre></details><b>Step 2.</b> <span class=mu>Send it to any AI together with your PDF or image.</span><br><b>Step 3.</b> <span class=mu>Paste the AI reply below and import.</span></div>`:''}
-<div class=card>${dest(A.tab=='i')}${A.tab=='i'?`<label>Paste JSON from AI</label><textarea id=pj placeholder='[{"topic":"...","question":"..."}]'></textarea><button class="btn pri full" onclick="imp()">Import questions</button>`:`${fields()}<button class="btn pri full" onclick="addM()">Save question</button>`}</div>`;
-I.add=dchg;
-function addM(){const d=getDest();if(!d)return;const f=readF();if(!f)return;D.q.push(Object.assign({id:uid(),topic:d.topic,sub:d.sub},f));save();go('add',{tab:'m'});$('#dt').value=d.topic;dchg();if($('#ds'))$('#ds').value=d.sub;toast('Saved ✔ ('+D.q.length+' total)')}
+<div class=card>${dest(A.tab=='i')}${A.tab=='i'?`<label>Paste JSON from AI</label><textarea id=pj placeholder='[{"topic":"...","question":"..."}]'></textarea><button class="btn pri full" onclick="imp()">Import questions</button><div id=db></div>`:`${fields()}<button class="btn pri full" onclick="addM()">Save question</button>`}</div>`;
+I.add=dchg;I.set=ping;
+function addM(){const d=getDest();if(!d)return;const f=readF();if(!f)return;const du=dupOf(f.q);if(du&&!confirm(`This question already exists in "${du.topic}". Add it anyway?`))return;D.q.push(Object.assign({id:uid(),topic:d.topic,sub:d.sub},f));save();go('add',{tab:'m'});$('#dt').value=d.topic;dchg();if($('#ds'))$('#ds').value=d.sub;toast('Saved ✔ ('+D.q.length+' total)')}
 function imp(){const d=getDest();if(!d)return;let t=$('#pj').value.replace(/```(json)?/gi,'').trim(),j;try{j=JSON.parse(t)}catch(e){try{j=JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1))}catch(e2){return toast('Could not read JSON')}}
-const arr=Array.isArray(j)?j:(j.questions||[]);let add=0,skip=0;
-arr.forEach(it=>{const q=String(it.question||it.q||'').trim();if(!q){skip++;return}let opts=(it.options||it.opts||[]).map(o=>String(o).replace(/^\s*[A-Da-d][\).:]\s+/,'').trim()).filter(Boolean).slice(0,4),a=it.answer??it.ans??'',ans='';
-if(opts.length){if(/^[A-Da-d]$/.test(String(a).trim()))ans=String(a).trim().toUpperCase();else if(/^[1-4]$/.test(String(a).trim()))ans='ABCD'[+a-1];else{const k=opts.indexOf(String(a).trim());if(k>=0)ans='ABCD'[k]}if(!ans||'ABCD'.indexOf(ans)>=opts.length){skip++;return}}
-const topic=d.json?String(it.topic||'General').trim():d.topic,sub=d.json?String(it.subtopic||it.sub||'').trim():d.sub;
-if(D.q.some(x=>x.q==q&&x.topic==topic)){skip++;return}
-D.q.push({id:uid(),topic,sub,q,opts,ans,exp:String(it.explanation||it.exp||(opts.length?'':a)||'').trim()});add++});
-save();toast(`Added ${add}${skip?`, skipped ${skip}`:''}`);if(add){$('#pj').value=''}}
-
+const arr=Array.isArray(j)?j:(j.questions||[]);let bad=0;const cand=[];
+arr.forEach(it=>{const q=String(it.question||it.q||'').trim();if(!q){bad++;return}let opts=(it.options||it.opts||[]).map(o=>String(o).replace(/^\s*[A-Da-d][\).:]\s+/,'').trim()).filter(Boolean).slice(0,4),a=it.answer??it.ans??'',ans='';
+if(opts.length){if(/^[A-Da-d]$/.test(String(a).trim()))ans=String(a).trim().toUpperCase();else if(/^[1-4]$/.test(String(a).trim()))ans='ABCD'[+a-1];else{const k=opts.indexOf(String(a).trim());if(k>=0)ans='ABCD'[k]}if(!ans||'ABCD'.indexOf(ans)>=opts.length){bad++;return}}
+const c={id:uid(),topic:d.json?String(it.topic||'General').trim():d.topic,sub:d.json?String(it.subtopic||it.sub||'').trim():d.sub,q,opts,ans,exp:String(it.explanation||it.exp||(opts.length?'':a)||'').trim()};c.dup=dupOf(q,cand);cand.push(c)});
+if(!cand.length)return toast('No valid questions found');PEND=cand;PEND.bad=bad;const nd=cand.filter(c=>c.dup).length;
+if(!nd)return commit(false);
+$('#db').innerHTML=`<div class=card><b>⚠ ${nd} duplicate question${nd>1?'s':''} found</b> out of ${cand.length}${cand.filter(c=>c.dup).slice(0,5).map(c=>`<div class=mu style="margin-top:6px">• ${esc(c.q.slice(0,80))} <i>(already in ${esc(c.dup.topic)})</i></div>`).join('')}${nd>5?`<div class=mu>…and ${nd-5} more</div>`:''}<div class=row><button class="btn pri" onclick="commit(true)">Skip duplicates (add ${cand.length-nd})</button><button class=btn onclick="commit(false)">Add all</button><button class=btn onclick="PEND=[];$('#db').innerHTML=''">Cancel</button></div></div>`}
+function commit(skip){const l=PEND.filter(c=>!(skip&&c.dup)),bad=PEND.bad||0,nd=PEND.length-l.length;l.forEach(c=>{delete c.dup;D.q.push(c)});PEND=[];save();toast(`Added ${l.length}${nd?`, skipped ${nd} duplicates`:''}${bad?`, ${bad} invalid`:''}`);if($('#pj'))$('#pj').value='';if($('#db'))$('#db').innerHTML=''}
 R.set=()=>`<h2>Appearance</h2><div class=card><div class=sp><span>Mode</span><button class="btn" onclick="tg()">${D.cfg.t=='dark'?'🌙 Dark':'☀️ Light'} — switch</button></div><label>Display style</label><div class=pills>${[['normal','Normal'],['kindle','📖 Kindle e-ink']].map(([k,l])=>`<button class="pill ${D.cfg.ui==k?'on':''}" onclick="D.cfg.ui='${k}';theme();save();go('set')">${l}</button>`).join('')}</div><label>Font</label><div class=pills>${[['sys','Default'],['serif','Serif'],['mono','Mono'],['hand','✍️ Handwritten']].map(([k,l])=>`<button class="pill ${(D.cfg.font||'sys')==k?'on':''}" style="font-family:${FF[k]}" onclick="D.cfg.font='${k}';theme();save();go('set')">${l}</button>`).join('')}</div></div>
-<h2>Google Sheet sync</h2><div class=card><label>Apps Script Web App URL</label><input id=su placeholder="https://script.google.com/macros/s/.../exec" value="${esc(D.cfg.url)}"><div class=row><button class=btn onclick="D.cfg.url=$('#su').value.trim();save();toast('URL saved')">Save URL</button><button class=btn onclick="D.cfg.url=$('#su').value.trim();push()">⬆ Push</button><button class=btn onclick="D.cfg.url=$('#su').value.trim();pull()">⬇ Pull</button></div><p class=mu>Data is always saved in this browser. With a URL, changes also auto-upload to your sheet.</p></div>
+<h2>Google Sheet sync</h2><div class=card><div id=cs class=ans style="margin:0 0 8px">${cstat()}</div><label>Apps Script Web App URL</label><input id=su placeholder="https://script.google.com/macros/s/.../exec" value="${esc(D.cfg.url)}"><div class=row><button class=btn onclick="D.cfg.url=$('#su').value.trim();save();toast('URL saved');ping()">Save URL</button><button class=btn onclick="D.cfg.url=$('#su').value.trim();push()">⬆ Sync now</button><button class=btn onclick="D.cfg.url=$('#su').value.trim();pull()">⬇ Pull</button></div><p class=mu>If the Sheet is not connected, everything stays saved on this device and uploads automatically once connected. With a URL, changes also auto-upload to your sheet.</p></div>
 <h2>AI prompt (PDF / image → questions)</h2><div class=card><textarea id=pr readonly style="min-height:200px">${esc(PROMPT)}</textarea><button class="btn pri full" onclick="copyTxt(PROMPT)">📋 Copy prompt</button></div>
-<h2>Data</h2><div class=card><button class="btn full" onclick="if(confirm('Reset accuracy stats?')){D.st={};save();toast('Stats reset')}">Reset accuracy stats</button><button class="btn full" style="color:var(--no)" onclick="clrH()">Delete test history</button><button class="btn full" style="color:var(--no)" onclick="if(confirm('Delete ALL local data (questions, stats, history)?')){D.q=[];D.st={};D.h=[];save();go('home')}">Delete all local data</button></div>`;
+<h2>Data</h2><div class=card><button class="btn full" onclick="go('bin')">🗑 Recycle bin (${D.b.length})</button><button class="btn full" onclick="if(confirm('Reset accuracy stats?')){D.st={};save();toast('Stats reset')}">Reset accuracy stats</button><button class="btn full" style="color:var(--no)" onclick="clrH()">Delete test history</button><button class="btn full" style="color:var(--no)" onclick="if(confirm('Delete ALL local data (questions, stats, history)?')){D.q=[];D.st={};D.h=[];D.b=[];save();go('home')}">Delete all local data</button></div>`;
 function copyTxt(t){const f=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();toast('Prompt copied')};try{navigator.clipboard.writeText(t).then(()=>toast('Prompt copied'),f)}catch(e){f()}}
-async function push(q){if(!D.cfg.url)return;try{await fetch(D.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({q:D.q,h:D.h.map(e=>Object.assign({},e,{items:e.items.map(i=>Object.assign({},i,{q:String(i.q).slice(0,300),a:String(i.a||'').slice(0,200)}))}))})});toast(q?'Synced ✔':'Pushed to Google Sheet ✔')}catch(e){toast('Sync failed — check URL')}}
-async function pull(){if(!D.cfg.url)return toast('Add URL first');try{const j=await(await fetch(D.cfg.url)).json();if(!confirm('Replace local data with the sheet: '+j.q.length+' questions'+(j.h?', '+j.h.length+' tests':'')+'?'))return;if(j.h)D.h=j.h;D.q=j.q.map(x=>({id:x.id||uid(),topic:x.topic||'General',sub:x.sub||'',q:x.q,opts:x.opts||[],ans:x.ans||'',exp:x.exp||''}));try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}toast('Pulled ✔');go('home')}catch(e){toast('Pull failed — check URL')}}
-theme();go('home');
+async function push(q){if(!D.cfg.url)return toast('Add Sheet URL first');if(push.b)return;push.b=1;const p=pay(),k=hsh(p);
+try{const r=await fetch(D.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({q:p.q,h:p.h.map(e=>Object.assign({},e,{items:e.items.map(i=>Object.assign({},i,{q:String(i.q).slice(0,300),a:String(i.a||'').slice(0,200)}))}))})});const t=await r.text();if(!r.ok||t.trim()!='ok')throw 0;D.snap=k;D.cfg.last=Date.now();CONN=true;persist();toast(q?'Synced ✔':'Saved to Google Sheet ✔')}catch(e){CONN=false;if(!q)toast('Not connected — saved on device, will upload later')}push.b=0;updSy()}
+async function pull(){if(!D.cfg.url)return toast('Add URL first');try{const j=await(await fetch(D.cfg.url)).json();if(!confirm('Replace data on this device with the Sheet ('+j.q.length+' questions'+(j.h?', '+j.h.length+' tests':'')+')?'+(dirty()?'\n\n⚠ You have changes not uploaded yet — they will be lost.':'')))return;
+D.q=j.q.map(x=>({id:x.id||uid(),topic:x.topic||'General',sub:x.sub||'',q:x.q,opts:x.opts||[],ans:x.ans||'',exp:x.exp||''}));if(j.h)D.h=j.h;D.snap=hsh(pay());D.cfg.last=Date.now();CONN=true;persist();toast('Pulled ✔');go('home')}catch(e){CONN=false;updSy();toast('Pull failed — check URL')}}
+theme();purge();go('home');updSy();
+const auto=()=>{if(D.cfg.url){ping();if(dirty())push(1)}};auto();
+setInterval(()=>{purge();if(D.cfg.url&&dirty()&&navigator.onLine!==false)push(1)},30000);
+addEventListener('online',auto);addEventListener('offline',()=>{CONN=false;updSy()});
 </script></body></html>
