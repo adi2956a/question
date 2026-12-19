@@ -49,8 +49,16 @@ nav button{flex:1;border:0;background:none;color:var(--mu);padding:10px 0;font:i
 [data-ui=kindle] .chip{border:1px solid var(--tx);color:var(--tx);background:none}
 [data-ui=kindle] header{border-bottom:2px solid var(--tx)}[data-ui=kindle] nav{border-top:2px solid var(--tx)}
 [data-ui=kindle] .bar{height:10px;border:1px solid var(--tx);background:none}[data-ui=kindle] .bar i{background:var(--tx)}
+
+a{color:var(--ac)}[data-ui=kindle] a{text-decoration:underline}
+.gd{background:var(--card);border:1px dashed var(--bd);border-radius:var(--r);padding:8px 12px;margin:0 0 10px;font-size:14px}.gd summary{font-weight:700;color:var(--ac)}.gd div{margin-top:6px;color:var(--mu)}
+.ft{text-align:center;font-size:13px;margin:18px 0 6px;color:var(--mu)}
+#wm{position:fixed;inset:0;background:#000b;z-index:30;display:flex;align-items:center;justify-content:center;padding:14px}
+.wb{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:var(--r);max-width:460px;width:100%;max-height:88vh;overflow:auto;padding:18px}
+.wb h3{margin:0 0 4px;font-size:20px}.wb ol,.wb ul{padding-left:20px;margin:6px 0}.wb li{margin:5px 0}
+[data-ui=kindle] .gd,[data-ui=kindle] .wb{border-width:1.5px}
 </style></head><body>
-<header><span><b>📘 PracticeHub</b> <small id=sy title="Sheet sync status"></small></span><span><button onclick="kt()" aria-label="Kindle mode">📖</button><button onclick="tg()" aria-label="Dark/Light">🌓</button></span></header>
+<header><span><b>📘 PracticeHub</b> <small id=sy title="Sheet sync status"></small></span><span><button onclick="showW()" aria-label="How to use">❓</button><button onclick="kt()" aria-label="Kindle mode">📖</button><button onclick="tg()" aria-label="Dark/Light">🌓</button></span></header>
 <div id="app"></div>
 <nav><button data-v="home" onclick="go('home')"><i>🏠</i>Home</button><button data-v="prac" onclick="go('prac')"><i>🎯</i>Practice</button><button data-v="add" onclick="go('add')"><i>➕</i>Add</button><button data-v="hist" onclick="go('hist')"><i>📊</i>History</button><button data-v="set" onclick="go('set')"><i>⚙️</i>Settings</button></nav>
 <div id="toast"></div>
@@ -83,7 +91,7 @@ const kt=()=>{if(D.cfg.ui=='kindle')D.cfg.ui=D.cfg.pui||'normal';else{D.cfg.pui=
 const tg=()=>{D.cfg.t=D.cfg.t=='dark'?'light':'dark';theme();save();if(V=='set')go('set')};
 let V='home',A={},S=null,tick=null,KS=[],PS={m:'topic',t:'',s:'',n:20,min:10};
 const NV={run:'prac',res:'prac',hdet:'hist',topic:'home',edit:'home',bin:'set'},MN={topic:'Topic wise',mix:'Mix',timed:'Timed',wrong:'Wrong only',retry:'Retry wrong'};
-function go(v,a){clearInterval(tick);V=v;A=a||{};document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==(NV[v]||v)));$('#app').innerHTML=R[v]();if(I[v])I[v]();scrollTo(0,0)}
+function go(v,a){clearInterval(tick);V=v;A=a||{};document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==(NV[v]||v)));$('#app').innerHTML=gd(v)+R[v]()+ft();if(I[v])I[v]();scrollTo(0,0)}
 const setM=m=>{PS.m=m;go('prac')};
 const PROMPT=`You are a question extractor. I will give you a PDF or image containing questions. Extract EVERY question and return ONLY a valid JSON array. No explanation, no markdown fences, no text before or after.
 
@@ -99,6 +107,29 @@ Rules:
 6. Keep the original language. Write maths in plain text.
 7. Do not skip any question.
 8. OUTPUT FORMAT (important): If there are 15 questions or fewer, reply with the JSON array as plain text so I can copy it. If there are more than 15 questions, do NOT paste the JSON in the chat. Instead create a downloadable file named questions.json that contains only the JSON array, and give me that file to download.`;
+
+const LINK='https://adi2956a.github.io/adi/';
+const GUIDE={
+home:'<b>Dashboard.</b> See your totals and accuracy. Tap <b>▶ Practice</b> on a topic to start, <b>✏️</b> to edit, <b>🗑</b> to delete (goes to the recycle bin for 30 days). The 4 buttons on top start Topic wise, Mix, Timed or Review-wrong tests.',
+prac:'<b>Choose a mode</b> (Topic wise, Mix, Timed, Wrong only), pick topic / sub-topic and number of questions, then tap <b>Start</b>. Timed = countdown test. Wrong only = questions you missed last time.',
+run:'Tap an option to answer, then <b>Next →</b>. If a question has no options it is a flashcard: tap <b>Show answer</b>, then <b>Got it</b> or <b>Missed</b>. <b>End test</b> shows your result.',
+res:'Your score, weak topics and every wrong answer. Tap <b>Retry wrong</b> to practise only your mistakes. Results are saved in History.',
+add:'<b>Add manually:</b> type a question, options and the correct one. <b>AI import:</b> copy the prompt, send it to any AI with your PDF/image, then <b>upload the JSON file</b> it gives (or paste the text if it is short).',
+hist:'Every finished test is saved here. Tap a test to see details, give it a name, or retry the wrong questions. The graph shows your last scores.',
+hdet:'Details of this test. Edit the name/note, check weak topics, <b>Retry wrong</b> questions, or delete the test.',
+set:'Change dark/light mode, Kindle e-ink style and font. Paste your Google Apps Script URL to back up and sync to a Sheet. Restore deleted items from the Recycle bin. Use ❓ at the top any time to see the full guide.',
+topic:'Rename the topic or its sub-topics, edit ✏️ or delete 🗑 single questions. Deleted items go to the recycle bin for 30 days.',
+edit:'Change the question, options, correct option and explanation. Leave all options empty to make it a flashcard (put the answer in the explanation box).',
+bin:'Deleted questions stay here 30 days. Tap <b>Restore</b> to bring one back; after 30 days they are removed automatically.'
+};
+const gd=v=>`<details class=gd><summary>💡 How to use this page</summary><div>${GUIDE[v]||''} <a href="${LINK}" target="_blank" rel="noopener">📖 More details &amp; updates</a></div></details>`;
+const ft=()=>`<p class=ft>📖 <a href="${LINK}" target="_blank" rel="noopener">How to use &amp; updates</a> · <a href="#" onclick="showW();return false">❓ Quick guide</a></p>`;
+function showW(){if($('#wm'))return;const e=document.createElement('div');e.id='wm';e.innerHTML=`<div class=wb><div class=sp><h3>👋 Welcome to PracticeHub</h3><button class=x onclick="closeW()" aria-label="Close">✕</button></div><p class=mu style="margin:0 0 8px">Your own question bank &amp; practice test app. Works offline, data stays on your device.</p>
+<b>Quick start</b><ol><li><b>➕ Add</b> questions — type them, or use <b>AI import</b>: copy the prompt, send it to any AI with your PDF/image, then upload the JSON file it returns (short replies can be pasted).</li><li><b>🎯 Practice</b> — Topic wise, Mix, Timed test or Wrong only.</li><li><b>📊 History</b> — every test is saved with score, weak topics and wrong answers.</li><li><b>⚙️ Settings</b> — theme, Kindle e-ink mode, fonts, Google Sheet backup.</li></ol>
+<b>How it works</b><ul><li>Questions are grouped by <b>Topic → Sub-topic</b>.</li><li>Answers are tracked: your accuracy and the questions you last missed are remembered.</li><li>Deleted items stay in the <b>Recycle bin</b> for 30 days.</li><li>Everything saves on this device automatically. Add a Sheet URL in Settings to back up online.</li></ul>
+<b>Tips</b><ul><li>Every page has a <b>💡 How to use this page</b> box at the top.</li><li>Tap <b>❓</b> in the top bar to see this guide again.</li><li>📖 = Kindle e-ink mode, 🌓 = dark/light.</li></ul>
+<p>📖 <a href="${LINK}" target="_blank" rel="noopener">Full guide &amp; updates: adi2956a.github.io/adi</a></p><button class="btn pri full" onclick="closeW()">Got it, let's start ▶</button></div>`;document.body.appendChild(e)}
+function closeW(){const e=$('#wm');if(e)e.remove();if(!D.cfg.seen){D.cfg.seen=1;save()}}
 const R={},I={};
 
 R.home=()=>{const T=topics(),ks=KS=Object.keys(T);let c=0,w=0;D.q.forEach(x=>{const s=D.st[x.id];if(s){c+=s.c;w+=s.w}});const wr=D.q.filter(x=>D.st[x.id]&&D.st[x.id].last===false).length;
@@ -190,13 +221,13 @@ function commit(skip){const l=PEND.filter(c=>!(skip&&c.dup)),bad=PEND.bad||0,nd=
 R.set=()=>`<h2>Appearance</h2><div class=card><div class=sp><span>Mode</span><button class="btn" onclick="tg()">${D.cfg.t=='dark'?'🌙 Dark':'☀️ Light'} — switch</button></div><label>Display style</label><div class=pills>${[['normal','Normal'],['kindle','📖 Kindle e-ink']].map(([k,l])=>`<button class="pill ${D.cfg.ui==k?'on':''}" onclick="D.cfg.ui='${k}';theme();save();go('set')">${l}</button>`).join('')}</div><label>Font</label><div class=pills>${[['sys','Default'],['serif','Serif'],['mono','Mono'],['hand','✍️ Handwritten']].map(([k,l])=>`<button class="pill ${(D.cfg.font||'sys')==k?'on':''}" style="font-family:${FF[k]}" onclick="D.cfg.font='${k}';theme();save();go('set')">${l}</button>`).join('')}</div></div>
 <h2>Google Sheet sync</h2><div class=card><div id=cs class=ans style="margin:0 0 8px">${cstat()}</div><label>Apps Script Web App URL</label><input id=su placeholder="https://script.google.com/macros/s/.../exec" value="${esc(D.cfg.url)}"><div class=row><button class=btn onclick="D.cfg.url=$('#su').value.trim();save();toast('URL saved');ping()">Save URL</button><button class=btn onclick="D.cfg.url=$('#su').value.trim();push()">⬆ Sync now</button><button class=btn onclick="D.cfg.url=$('#su').value.trim();pull()">⬇ Pull</button></div><p class=mu>If the Sheet is not connected, everything stays saved on this device and uploads automatically once connected. With a URL, changes also auto-upload to your sheet.</p></div>
 <h2>AI prompt (PDF / image → questions)</h2><div class=card><textarea id=pr readonly style="min-height:200px">${esc(PROMPT)}</textarea><button class="btn pri full" onclick="copyTxt(PROMPT)">📋 Copy prompt</button></div>
-<h2>Data</h2><div class=card><button class="btn full" onclick="go('bin')">🗑 Recycle bin (${D.b.length})</button><button class="btn full" onclick="if(confirm('Reset accuracy stats?')){D.st={};save();toast('Stats reset')}">Reset accuracy stats</button><button class="btn full" style="color:var(--no)" onclick="clrH()">Delete test history</button><button class="btn full" style="color:var(--no)" onclick="if(confirm('Delete ALL local data (questions, stats, history)?')){D.q=[];D.st={};D.h=[];D.b=[];save();go('home')}">Delete all local data</button></div>`;
+<h2>Data</h2><div class=card><button class="btn full" onclick="showW()">❓ Show how-to-use guide</button><a class="btn full" style="text-align:center;text-decoration:none" href="https://adi2956a.github.io/adi/" target="_blank" rel="noopener">📖 Full guide &amp; updates</a><button class="btn full" onclick="go('bin')">🗑 Recycle bin (${D.b.length})</button><button class="btn full" onclick="if(confirm('Reset accuracy stats?')){D.st={};save();toast('Stats reset')}">Reset accuracy stats</button><button class="btn full" style="color:var(--no)" onclick="clrH()">Delete test history</button><button class="btn full" style="color:var(--no)" onclick="if(confirm('Delete ALL local data (questions, stats, history)?')){D.q=[];D.st={};D.h=[];D.b=[];save();go('home')}">Delete all local data</button></div>`;
 function copyTxt(t){const f=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();toast('Prompt copied')};try{navigator.clipboard.writeText(t).then(()=>toast('Prompt copied'),f)}catch(e){f()}}
 async function push(q){if(!D.cfg.url)return toast('Add Sheet URL first');if(push.b)return;push.b=1;const p=pay(),k=hsh(p);
 try{const r=await fetch(D.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({q:p.q,h:p.h.map(e=>Object.assign({},e,{items:e.items.map(i=>Object.assign({},i,{q:String(i.q).slice(0,300),a:String(i.a||'').slice(0,200)}))}))})});const t=await r.text();if(!r.ok||t.trim()!='ok')throw 0;D.snap=k;D.cfg.last=Date.now();CONN=true;persist();toast(q?'Synced ✔':'Saved to Google Sheet ✔')}catch(e){CONN=false;if(!q)toast('Not connected — saved on device, will upload later')}push.b=0;updSy()}
 async function pull(){if(!D.cfg.url)return toast('Add URL first');try{const j=await(await fetch(D.cfg.url)).json();if(!confirm('Replace data on this device with the Sheet ('+j.q.length+' questions'+(j.h?', '+j.h.length+' tests':'')+')?'+(dirty()?'\n\n⚠ You have changes not uploaded yet — they will be lost.':'')))return;
 D.q=j.q.map(x=>({id:x.id||uid(),topic:x.topic||'General',sub:x.sub||'',q:x.q,opts:x.opts||[],ans:x.ans||'',exp:x.exp||''}));if(j.h)D.h=j.h;D.snap=hsh(pay());D.cfg.last=Date.now();CONN=true;persist();toast('Pulled ✔');go('home')}catch(e){CONN=false;updSy();toast('Pull failed — check URL')}}
-theme();purge();go('home');updSy();
+theme();purge();go('home');updSy();if(!D.cfg.seen)showW();
 const auto=()=>{if(D.cfg.url){ping();if(dirty())push(1)}};auto();
 setInterval(()=>{purge();if(D.cfg.url&&dirty()&&navigator.onLine!==false)push(1)},30000);
 addEventListener('online',auto);addEventListener('offline',()=>{CONN=false;updSy()});
