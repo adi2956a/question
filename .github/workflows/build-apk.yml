@@ -32,6 +32,13 @@ jobs:
           if [ -z "${{ secrets.KEYSTORE_B64 }}" ] || [ -z "$KS_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
             echo "::error::Add repo secrets KEYSTORE_B64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD (Settings -> Secrets and variables -> Actions)"; exit 1
           fi
+      - name: Verify keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > android-release.jks
+          if ! keytool -list -keystore android-release.jks -storepass "$KS_PASS" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::Keystore password or alias is wrong. Fix secrets KEYSTORE_PASSWORD / KEY_ALIAS (no spaces, no new line). Test locally: keytool -list -keystore practicehub.jks"; exit 1
+          fi
+          echo "Keystore OK"
       - name: Build
         run: |
           mkdir www && cp index.html www/
@@ -40,7 +47,7 @@ jobs:
           npx cap init PracticeHub com.practice.hub --web-dir www
           npx cap add android
           npx cap sync android
-          echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > android/release.jks
+          cp android-release.jks android/release.jks
           python3 - <<'PY'
           import re, os
           p = 'android/app/build.gradle'
